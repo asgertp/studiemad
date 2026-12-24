@@ -1,0 +1,12 @@
+node_modules/
+.env
+# Filer, som kun appen på computeren bruger (beskeder.json indeholder hemmelige nøgler)
+/tilbud-cache.json
+/etilbudsavis-cache.json
+/loevbjerg-cache.json
+/valgte-butikker.json
+/beskeder.json
+/prishistorik.json
+# Bygges af GitHub hver gang
+_site/
+data/tilbud.json

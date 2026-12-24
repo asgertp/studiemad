@@ -1,0 +1,60 @@
+# Henter de nyeste tilbudsaviser fra eTilbudsavis hver 3. time, gemmer tilbud og prishistorik
+# i data/ og udgiver Studiemad på GitHub Pages.
+name: Opdater og udgiv Studiemad
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: '7 */3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pages: write
+  id-token: write
+
+concurrency:
+  group: studiemad
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    env:
+      TZ: Europe/Copenhagen
+      STUDIEMAD_BY: Aarhus
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Hent tilbud og opdater prishistorik
+        run: node scripts/update.mjs
+      - name: Gem tilbud og prishistorik i projektet
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add data/etilbudsavis-cache.json data/prishistorik.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Opdater tilbud og prishistorik"
+            git pull --rebase
+            git push
+          fi
+      - name: Byg siden
+        run: node scripts/build.mjs
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
