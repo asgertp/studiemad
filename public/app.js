@@ -316,6 +316,7 @@ function listRow(item, i, extra = []) {
     item.amount + (item.validTo ? ` · tilbud ${short(item.validFrom)}–${short(item.validTo)}` : ''),
     item.uses ? `Bruges ${weekdays(item.uses)}` : null,
     item.original ? `I stedet for ${item.original.name}` : null,
+    item.organic ? 'Køb den økologisk. Prisen er anslået for den almindelige vare' : null,
   ].filter(Boolean);
   const label = el('label', { className: 'item' },
     el('input', {
@@ -782,7 +783,7 @@ function renderDishes() {
   const words = $('#search').value.toLowerCase().split(/\s+/).filter(Boolean);
   const onlyProtein = $('#protein-dishes').checked;
   const onlyFavorites = $('#fav-dishes').checked;
-  const matching = dishes.filter((d) => (!onlyFavorites || ratings[d.title] === 1) && (!cuisines.length || !d.cuisines.length || d.cuisines.some((c) => cuisines.includes(c))) && (!onlyProtein || d.highProtein) && ($('#all-dishes').checked || words.length || d.offerShare >= 0.5 || picks.some((p) => p.title === d.title))
+  const matching = dishes.filter((d) => (!onlyFavorites || ratings[d.title] === 1) && (!cuisines.length || !d.cuisines.length || d.cuisines.some((c) => cuisines.includes(c))) && (!onlyProtein || d.highProtein) && ($('#all-dishes').checked || form.organic.checked || words.length || d.offerShare >= 0.5 || picks.some((p) => p.title === d.title))
     && words.every((w) => `${d.title} ${d.ingredients.join(' ')}`.toLowerCase().includes(w)));
   renderTypes(matching);
   const shown = matching.filter((d) => dishType === 'alle' || d.type === dishType);
@@ -838,6 +839,7 @@ $('#fav-dishes').addEventListener('change', renderDishes);
 // Samme valg to steder: i retlisten og i madplanen
 $('#protein-dishes').addEventListener('change', (e) => { form.highProtein.checked = e.target.checked; renderDishes(); });
 
+
 // Samme knapper under Retter og Madplan
 function renderCuisines() {
   for (const box of document.querySelectorAll('.cuisines')) {
@@ -864,7 +866,7 @@ let dishRequest = 0;
 async function loadDishes() {
   const id = ++dishRequest;
   const input = readInput();
-  $('#dish-info').textContent = `Retter, hvor tilbud dækker mindst halvdelen af varernes værdi, til ${input.people} ${input.people === 1 ? 'person' : 'personer'} fra ${input.startDate ? short(input.startDate) : 'første dag'}. Prisen er for hele pakker, hvis retten laves alene. Antal, dage og fravalg ændres under Madplan.`;
+  $('#dish-info').textContent = input.organic ? `Økologisk er valgt, så kun økologiske tilbud tæller. Der er få af dem, så alle retter vises med flest økologiske tilbud først. Varer uden tilbud er regnet til almindelig normalpris, så økologisk bliver dyrere. Til ${input.people} ${input.people === 1 ? 'person' : 'personer'}. Antal, dage og fravalg ændres under Madplan.` : `Retter, hvor tilbud dækker mindst halvdelen af varernes værdi, til ${input.people} ${input.people === 1 ? 'person' : 'personer'} fra ${input.startDate ? short(input.startDate) : 'første dag'}. Prisen er for hele pakker, hvis retten laves alene. Antal, dage og fravalg ændres under Madplan.`;
   try {
     const list = await api('/api/recipes', {
       method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ ...input, meals: MEAL_TYPES, picks: [] }),
@@ -923,11 +925,18 @@ function readInput() {
     likes: Object.keys(ratings).filter((t) => ratings[t] === 1),
     dislikes: Object.keys(ratings).filter((t) => ratings[t] === -1),
     highProtein: form.highProtein.checked,
+    organic: form.organic.checked,
     cuisines,
   };
 }
 form.days.addEventListener('input', renderPicks);
 form.highProtein.addEventListener('change', () => { $('#protein-dishes').checked = form.highProtein.checked; });
+// Vegetarisk og økologisk ændrer, hvilke retter og tilbud der kan bruges, så listen hentes igen
+const vegBox = form.querySelector('[name=diets][value=vegetarisk]');
+$('#veg-dishes').addEventListener('change', (e) => { vegBox.checked = e.target.checked; save('form', readInput()); loadDishes(); });
+$('#organic-dishes').addEventListener('change', (e) => { form.organic.checked = e.target.checked; save('form', readInput()); loadDishes(); });
+vegBox.addEventListener('change', (e) => { $('#veg-dishes').checked = e.target.checked; });
+form.organic.addEventListener('change', (e) => { $('#organic-dishes').checked = e.target.checked; });
 form.addEventListener('submit', (e) => {
   e.preventDefault();
   const input = readInput();
@@ -1049,7 +1058,9 @@ if (last) {
   form.fill.checked = last.fill ?? true;
   form.trips.value = last.trips ?? (last.fewTrips ? 'few' : 'one');
   form.highProtein.checked = $('#protein-dishes').checked = last.highProtein ?? false;
+  form.organic.checked = $('#organic-dishes').checked = last.organic ?? false;
   for (const box of form.querySelectorAll('[name=diets]')) box.checked = last.diets?.includes(box.value) ?? false;
+  $('#veg-dishes').checked = form.querySelector('[name=diets][value=vegetarisk]').checked;
 }
 
 form.useAi.addEventListener('change', () => { $('#wishes').hidden = !form.useAi.checked; });

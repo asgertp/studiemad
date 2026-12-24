@@ -44,6 +44,9 @@ export function parseAvoid(text) {
   return { tags, ids };
 }
 
+// Økologiske tilbud kendes på navnet, fx "Økologiske hakkede tomater" eller "Salling Øko"
+export const isOrganic = (offer) => /øko|organic|\bbio\b/i.test(offer.name);
+
 const packsFor = (amount, size) => Math.max(1, Math.ceil(amount / size - 0.02)); // 2 % under er i orden
 const FREEZE_COST = 3; // en frisk vare vælges frem for en, der skal fryses, hvis prisen er næsten ens
 
@@ -271,7 +274,8 @@ const describe = (recipe, scale) => ({
 });
 
 /** Alle retter, der passer til fravalgene, med dem der udnytter tilbuddene bedst først. */
-export function listRecipes({ dates, meals, people, avoid, diets, maxMinutes, easy = false, have = [], offers }) {
+export function listRecipes({ dates, meals, people, avoid, diets, maxMinutes, easy = false, have = [], offers, organic = false }) {
+  if (organic) offers = offers.filter(isOrganic);
   const stock = stockMap(have);
   // De meget lette laves den første dag, så prisen er for alle dagene på én gang
   const batch = easy ? dates.length : 1;
@@ -331,8 +335,10 @@ function shuffled(list, random) {
 
 export function createFreePlan({
   dates, meals, people, budget, avoid, diets, maxMinutes, recent = [], picks = [], fill = true, highProtein = false, cuisines = [], fewTrips = false, trips: chosenTrips, easy = false,
-  have = [], likes = [], dislikes = [], offers, random = Math.random,
+  have = [], likes = [], dislikes = [], offers, organic = false, random = Math.random,
 }) {
+  // Økologisk: kun økologiske tilbud bruges. Varer uden tilbud skal købes økologisk til normalpris
+  if (organic) offers = offers.filter(isOrganic);
   const stock = stockMap(have);
   const disliked = new Set(dislikes);
   // Meget let: én ret laves den første dag, og resten fryses i portioner
@@ -409,7 +415,7 @@ export function createFreePlan({
       validFrom: offer?.validFrom ?? null,
       validTo: offer?.validTo ?? null,
       price: Math.round(cost * 100) / 100,
-      buyOn, uses, freezeFor, ...(e.window.stale && { stale: true }),
+      buyOn, uses, freezeFor, ...(e.window.stale && { stale: true }), ...(organic && !offer && { organic: true }),
       saved: Math.round(saved), aisle: aisleOf(item.id),
       alternatives: alternatives({ item, amount, uses, offer, day: buyOn, offersByItem: shared.offersByItem, allowed, packsFor, sizeOf }),
     };

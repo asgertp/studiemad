@@ -220,6 +220,18 @@ test('en ret til flere dage laves så få gange, som retten tillader', () => {
   assert.equal(listRecipes({ dates, meals: ['aftensmad'], people: 2, avoid: '', diets: [], maxMinutes: null, offers }).find((r) => r.title === 'Chili con carne').keeps.freeze, true);
 });
 
+test('vegetarisk og økologisk kan vælges', () => {
+  const input = { dates, meals: ['aftensmad'], people: 2, avoid: '', diets: ['vegetarisk'], maxMinutes: null, offers };
+  const veg = listRecipes(input);
+  assert.ok(veg.length > 50 && veg.every((r) => !['okse', 'svin', 'fjerkræ', 'fisk', 'skaldyr'].some((t) => byTitle.get(r.title).tags.has(t))));
+  const extra = [{ id: 'øko1', storeId: 'netto', name: 'Økologiske gulerødder', size: '1 kg', price: 12, validFrom: dates[0], validTo: dates[6] }];
+  const eco = listRecipes({ ...input, diets: [], organic: true, offers: [...offers, ...extra] });
+  assert.ok(eco.every((r) => r.offers.every((o) => /øko/i.test(o.name))));
+  assert.ok(eco.some((r) => r.offers.length));
+  const plan = free({ organic: true, offers: [...offers, ...extra] });
+  assert.ok(plan.shopping.every((s) => (s.validTo ? /øko/i.test(s.name) : s.organic)), 'alle varer er økologiske eller markeret');
+});
+
 test('umulige valg afvises med forklaring', () => {
   const chili = { title: 'Chili con carne', days: 1 };
   assert.throws(() => free({ picks: [{ ...chili, days: 7 }, { title: 'Linsebolognese', days: 1 }] }), /8 dage/);

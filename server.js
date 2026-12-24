@@ -33,6 +33,7 @@ const PlanRequest = z.object({
   picks: z.array(z.object({ title: z.string().max(100), days: z.number().int().min(1).max(7) })).max(21).default([]),
   fill: z.boolean().default(true),
   highProtein: z.boolean().default(false),
+  organic: z.boolean().default(false),
   cuisines: z.array(z.enum(Object.keys(CUISINES))).default([]),
   fewTrips: z.boolean().default(false),
   trips: z.enum(['one', 'few', 'fresh']).optional(),

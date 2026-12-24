@@ -52,6 +52,8 @@
       <option value="name">Navn (A–Å)</option>
     </select></label>
     <fieldset class="cuisines" hidden><legend>Køkken (ingen valgt = alle)</legend></fieldset>
+    <label class="check"><input type="checkbox" id="veg-dishes">Kun vegetariske retter</label>
+    <label class="check"><input type="checkbox" id="organic-dishes">Økologisk: kun økologiske tilbud tæller</label>
     <label class="check"><input type="checkbox" id="protein-dishes">Kun proteinrige retter, mest protein først</label>
     <label class="check"><input type="checkbox" id="all-dishes">Vis også retter med få tilbud</label>
     <label class="check"><input type="checkbox" id="fav-dishes">Kun mine favoritter</label>
@@ -96,6 +98,7 @@
         <label class="check"><input type="checkbox" name="diets" value="fisk">Uden fisk og skaldyr</label>
       </fieldset>
       <fieldset class="cuisines" hidden><legend>Køkken (ingen valgt = alle)</legend></fieldset>
+      <label class="check"><input type="checkbox" name="organic">Økologisk: brug kun økologiske tilbud, og køb resten økologisk</label>
       <label class="check"><input type="checkbox" name="highProtein">Proteinrige retter (mindst 30 g pr. person til aftensmad, ellers 20 g)</label>
       <label>Indkøb<select name="trips">
         <option value="one">Én indkøbsdag (første dag i planen)</option>
