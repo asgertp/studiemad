@@ -128,3 +128,7 @@ nav button { padding:0 2px; font-size:12px; }
 .cuisines button[aria-pressed=true], .types button[aria-pressed=true] { background:var(--accent); border-color:var(--accent); color:var(--on-accent); font-weight:650; }
 #news { background:var(--card); border:1px solid var(--accent); border-radius:10px; padding:12px 14px; margin:0 0 8px; }
 @media (max-width:360px) { nav button { font-size:11px; letter-spacing:-.01em; } nav button span { white-space:nowrap; } }
+
+/* Butikken står tydeligt på de fremhævede tilbud */
+.store-tag { display: block; width: fit-content; margin-bottom: 2px; padding: 1px 8px; border-radius: 999px; background: var(--head-a); color: #fff; font-size: .78em; font-weight: 600; letter-spacing: .02em; }
+.item .grow > .deal { display:block; }

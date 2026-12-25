@@ -137,9 +137,11 @@ function renderStores() {
 }
 
 const offerRow = (o, showStore = false) => el('div', { className: 'item' },
-  el('span', { className: 'grow' }, o.name,
-    el('span', { className: 'muted' }, `${showStore ? `${storeOf(o.storeId)?.name ?? o.storeId} · ` : ''}${o.size ? `${o.size} · ` : ''}${o.note === 'kun medlemmer' ? 'kun medlemmer · ' : ''}gælder ${short(o.validFrom)}–${short(o.validTo)}`),
-    o.deal ? el('span', { className: 'deal' }, `Ca. ${o.deal} % under normal pris · ${storeOf(o.storeId)?.name}`) : null,
+  el('span', { className: 'grow' },
+    showStore ? el('span', { className: 'store-tag' }, storeOf(o.storeId)?.name ?? o.storeId) : null,
+    o.name,
+    el('span', { className: 'muted' }, `${o.size ? `${o.size} · ` : ''}${o.note === 'kun medlemmer' ? 'kun medlemmer · ' : ''}gælder ${short(o.validFrom)}–${short(o.validTo)}`),
+    o.deal ? el('span', { className: 'deal' }, `Ca. ${o.deal} % under normal pris`) : null,
     o.verdict ? el('span', { className: o.verdict.good ? 'deal' : 'muted' }, o.verdict.text) : null),
   el('span', { className: 'price' }, o.price ? `${o.note === 'fra' ? 'fra ' : ''}${kr(o.price)}` : 'Se avisen'));
 
@@ -185,7 +187,7 @@ async function renderOffers() {
     const stockUp = shown.filter((o) => o.verdict?.stockUp).slice(0, 15);
     $('#deals').replaceChildren(
       ...(stockUp.length ? [el('h2', {}, 'Køb ind nu'), el('p', { className: 'muted' }, 'Holdbare varer til en god pris. Køb gerne lidt ekstra, mens de er billige, og skriv dem under Det har jeg allerede.'), ...stockUp.map((o) => offerRow(o, true))] : []),
-      ...(deals.length ? [el('h2', {}, 'Ekstraordinært gode tilbud'), ...deals.map((o) => offerRow(o))] : []));
+      ...(deals.length ? [el('h2', {}, 'Ekstraordinært gode tilbud'), ...deals.map((o) => offerRow(o, true))] : []));
     box.replaceChildren(...stores.filter((s) => selected.includes(s.id)).flatMap((store) => [
       el('h2', {}, store.name),
       ...(leafletText(store) ? [el('p', { className: 'muted' }, leafletText(store))] : []),
